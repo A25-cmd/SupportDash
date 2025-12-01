@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة دعم فني تفاعلية</title>
+  <style>
+    :root{
+      --bg:#160923; /* dark purple */
+      --panel:#241232;
+      --muted:#9b88a8;
+      --accent:#8b4fff;
+      --accent-2:#6f3ef0;
+      --glass: rgba(255,255,255,0.04);
+      --card:#1f1330;
+      --text:#f6eefc;
+      --success:#6ee7b7;
+    }
+    [data-theme="light"]{
+      --bg:#f6f7fb;
+      --panel:#ffffff;
+      --muted:#6b7280;
+      --accent:#6c4ff3;
+      --accent-2:#6948f0;
+      --glass: rgba(0,0,0,0.04);
+      --card:#ffffff;
+      --text:#0b1020;
+      --success:#059669;
+    }
+
+    *{box-sizing:border-box;font-family:Inter, "Segoe UI", Roboto, "Noto Sans", sans-serif}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg), #12051a);color:var(--text)}
+    .app{display:flex;min-height:100vh;gap:18px;padding:18px}
+
+    /* Sidebar */
+    .sidebar{width:300px;background:linear-gradient(180deg,var(--panel), rgba(0,0,0,0.02));border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,0.4);flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800}
+    .brand h1{font-size:16px;margin:0}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+    .menu{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+    .menu button{background:transparent;border:0;color:var(--text);padding:10px;border-radius:10px;text-align:right;cursor:pointer;display:flex;gap:12px;align-items:center;font-size:14px}
+    .menu button:hover{background:var(--glass);transform:translateX(4px)}
+
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .tag{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.04);cursor:pointer;transition:all .25s;display:inline-flex;gap:8px;align-items:center}
+    .tag:hover{transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,0,0.35)}
+    .tag .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+
+    .sidebar footer{margin-top:18px;border-top:1px solid rgba(255,255,255,0.03);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+    .toggle{display:flex;align-items:center;gap:8px}
+    .toggle .btn{padding:8px;border-radius:999px;background:var(--glass);cursor:pointer}
+
+    /* Main */
+    .main{flex:1;display:flex;flex-direction:column;gap:18px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .search{flex:1;display:flex;gap:8px;align-items:center}
+    .search input{flex:1;padding:12px;border-radius:10px;border:0;background:var(--panel);color:var(--text)}
+    .actions{display:flex;gap:10px}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:10px 14px;border-radius:10px;color:white;border:0;cursor:pointer}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px}
+
+    .content{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .panel{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.35)}
+
+    /* Agents & Cards */
+    .agents{display:flex;flex-direction:column;gap:12px}
+    .agent{display:flex;gap:12px;align-items:center}
+    .avatar{width:86px;height:86px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700}
+    .agent .meta{flex:1}
+    .agent h3{margin:0;font-size:16px}
+    .agent p{margin:6px 0 0 0;color:var(--muted);font-size:13px}
+    .agent .kpi{display:flex;gap:8px;margin-top:8px}
+    .chip{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;font-size:13px}
+
+    /* Tickets list */
+    .list{display:flex;flex-direction:column;gap:8px}
+    .ticket{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);transition:transform .18s}
+    .ticket:hover{transform:translateY(-6px)}
+    .ticket .left{flex:1}
+    .ticket h4{margin:0 0 6px 0}
+    .ticket p{margin:0;color:var(--muted);font-size:13px}
+    .status{padding:6px 8px;border-radius:8px;font-weight:600}
+    .status.open{background:rgba(255,99,99,0.12);color:#ff7b7b}
+    .status.closed{background:rgba(102,204,153,0.12);color:var(--success)}
+
+    /* Right column */
+    .right .placeholder{height:220px;border-radius:10px;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+    /* Popup */
+    .overlay{position:fixed;inset:0;background:rgba(2,2,2,0.6);display:none;align-items:center;justify-content:center;z-index:100}
+    .overlay.show{display:flex}
+    .modal{width:520px;background:var(--panel);padding:18px;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,0.6);transform:translateY(20px);animation:pop .28s cubic-bezier(.2,.9,.3,1) both}
+    @keyframes pop{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+    .modal h2{margin:0 0 10px 0}
+    .field{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+    .field input, .field textarea, .field select{padding:10px;border-radius:8px;border:0;background:var(--card);color:var(--text)}
+    .modal .actions{display:flex;gap:8px;justify-content:flex-start;margin-top:12px}
+
+    /* Small screens */
+    @media (max-width:900px){
+      .app{padding:12px}
+      .sidebar{display:none}
+      .content{grid-template-columns:1fr;}
+      .main{gap:12px}
+      .modal{width:92%}
+    }
+
+    /* subtle floating icons background to mimic the image */
+    .bg-icons{position:absolute;right:10%;top:6%;opacity:0.12;filter:blur(2px);pointer-events:none}
+
+    /* tiny helpers */
+    .small{font-size:13px;color:var(--muted)}
+    .flex{display:flex;gap:8px;align-items:center}
+    .center{display:flex;align-items:center;justify-content:center}
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app" data-theme>
+
+    <aside class="sidebar panel" aria-label="القائمة الجانبية">
+      <div class="brand">
+        <div class="logo">CS</div>
+        <div>
+          <h1>SupportDash</h1>
+          <p>لوحة تحكم الدعم الفني</p>
+        </div>
+      </div>
+
+      <div class="menu" role="navigation">
+        <button id="openTicketsBtn">⬢ التذاكر <span class="small" style="margin-inline-start:auto">12</span></button>
+        <button id="openAgentsBtn">👥 الوكلاء</button>
+        <button id="openStatsBtn">📊 إحصائيات</button>
+        <button id="showCreate">✚ إنشاء تذكرة جديدة</button>
+      </div>
+
+      <div class="tags" aria-hidden>
+        <div class="tag" data-tag="كلها"><span class="dot"></span>الكل</div>
+        <div class="tag" data-tag="urgent"><span class="dot" style="background:#ff9f6b"></span>عاجل</div>
+        <div class="tag" data-tag="billing"><span class="dot" style="background:#6ee7b7"></span>فواتير</div>
+        <div class="tag" data-tag="tech"><span class="dot" style="background:#8b4fff"></span>فني</div>
+        <div class="tag" data-tag="feature"><span class="dot" style="background:#7cc7ff"></span>ميزة</div>
+      </div>
+
+      <footer>
+        <div class="small">الوضع</div>
+        <div class="toggle">
+          <div class="btn" id="themeToggle">🌙</div>
+          <div class="small">تبديل الوضع</div>
+        </div>
+        <div class="small">خيارات</div>
+        <div class="flex">
+          <button class="ghost" id="exportCsv">تصدير CSV</button>
+          <button class="ghost" id="clearStorage">مسح بيانات</button>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search panel">
+          <input id="q" placeholder="ابحث في التذاكر أو العملاء..." />
+        </div>
+        <div class="actions">
+          <button class="ghost" id="mobileOpen">☰</button>
+          <button class="btn" id="showCreateTop">+ تذكرة جديدة</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <section class="left">
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2>تذاكر حديثة</h2>
+              <div class="small">المحافظة على حديث</div>
+            </div>
+
+            <div class="list" id="ticketsList" style="margin-top:12px">
+              <!-- tickets rendered by JS -->
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px">
+            <h3>الوكلاء على الخط</h3>
+            <div class="agents" id="agentsList">
+              <!-- agents rendered by JS -->
+            </div>
+          </div>
+
+        </section>
+
+        <aside class="right">
+          <div class="panel right">
+            <h3>نظرة عامة</h3>
+            <div class="placeholder" style="margin-top:12px">
+              <div>
+                <div class="small">الجلسات النشطة</div>
+                <h2 id="activeCount">3</h2>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button class="btn" id="openChat">فتح دردشة</button>
+              <button class="ghost" id="showPopupDemo">عرض بوب أب</button>
+            </div>
+
+            <div style="margin-top:12px">
+              <h4>سجل سريع</h4>
+              <div class="small" id="log"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- floating background icons (decorative) -->
+  <div class="bg-icons">
+    <!-- simple SVG cluster -->
+    <svg width="280" height="180" viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="280" height="180" rx="20" fill="rgba(255,255,255,0.02)" />
+    </svg>
+  </div>
+
+  <!-- modal -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal" role="document">
+      <h2>إنشاء تذكرة جديدة</h2>
+      <div class="field">
+        <label>العنوان</label>
+        <input id="tTitle" placeholder="مثال: مشكلة في تسجيل الدخول" />
+      </div>
+      <div class="field">
+        <label>الوصف</label>
+        <textarea id="tDesc" rows="4" placeholder="صف المشكلة..."></textarea>
+      </div>
+      <div class="field">
+        <label>الأولوية</label>
+        <select id="tPriority">
+          <option value="normal">عادي</option>
+          <option value="urgent">عاجل</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>القسم</label>
+        <select id="tTag">
+          <option value="tech">فني</option>
+          <option value="billing">فواتير</option>
+          <option value="feature">ميزة</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="saveTicket">حفظ التذكرة</button>
+        <button class="ghost" id="closeModal">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Basic app state + demo data
+    const defaultAgents = [
+      {id:1,name:'سارة محمود',role:'مندوب دعم',kpi:'24 تذكرة',avatarColor:'#8b4fff'},
+      {id:2,name:'أحمد علي',role:'مهندس دعم',kpi:'18 تذكرة',avatarColor:'#6f3ef0'},
+      {id:3,name:'منى سمير',role:'مشرف',kpi:'6 تذاكر',avatarColor:'#7cc7ff'}
+    ];
+
+    const sampleTickets = [
+      {id:Date.now(),title:'لا أستطيع تسجيل الدخول',desc:'يظهر خطأ في كلمة المرور',priority:'urgent',tag:'tech',status:'open',time:new Date().toLocaleString()},
+      {id:Date.now()+1,title:'استرجاع فاتورة مفقودة',desc:'أريد نسخة من الفاتورة لشهر مايو',priority:'normal',tag:'billing',status:'open',time:new Date().toLocaleString()},
+      {id:Date.now()+2,title:'اقتراح ميزة لمشاركة الملف',desc:'ميزة رفع ملفات أثناء الدردشة',priority:'normal',tag:'feature',status:'closed',time:new Date().toLocaleString()}
+    ];
+
+    // helpers to persist to localStorage
+    function getTickets(){
+      try{const raw=localStorage.getItem('tickets_v1'); if(raw) return JSON.parse(raw);}catch(e){}
+      return sampleTickets.slice();
+    }
+    function saveTickets(t){localStorage.setItem('tickets_v1',JSON.stringify(t))}
+
+    // initial render
+    const ticketsEl = document.getElementById('ticketsList');
+    const agentsEl = document.getElementById('agentsList');
+    const overlay = document.getElementById('overlay');
+    const logEl = document.getElementById('log');
+    const activeCount = document.getElementById('activeCount');
+
+    let tickets = getTickets();
+    let agents = defaultAgents.slice();
+
+    function renderAgents(){
+      agentsEl.innerHTML='';
+      agents.forEach(a=>{
+        const div=document.createElement('div');div.className='agent';
+        div.innerHTML=`
+          <div class='avatar' style='background:linear-gradient(135deg, ${a.avatarColor}, ${a.avatarColor})'>
+            <svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3" fill="white" opacity="0.95"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="white" opacity="0.08"/></svg>
+          </div>
+          <div class='meta'>
+            <h3>${a.name}</h3>
+            <p>${a.role}</p>
+            <div class='kpi'><div class='chip'>${a.kpi}</div><div class='chip small'>متصل</div></div>
+          </div>
+          <div class='flex' style='margin-inline-start:8px'><button class='ghost' onclick='assign(${a.id})'>تعيين</button></div>
+        `;
+        agentsEl.appendChild(div);
+      })
+      activeCount.textContent = agents.length;
+    }
+
+    function renderTickets(filter=""){
+      ticketsEl.innerHTML='';
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const f = filter || localStorage.getItem('activeTag') || 'all';
+      const shown = tickets.filter(t=>{
+        if(f!=='all' && f!=='' && t.tag!==f) return false;
+        if(q==='') return true;
+        return (t.title+t.desc+t.tag).toLowerCase().includes(q);
+      });
+      if(shown.length===0){ ticketsEl.innerHTML='<div class="small">لا توجد تذاكر مطابقة</div>'; return }
+      shown.forEach(t=>{
+        const div=document.createElement('div');div.className='ticket';
+        div.innerHTML=`
+          <div class='left'>
+            <h4>${t.title}</h4>
+            <p>${t.desc}</p>
+            <div class='small'>${t.time} • قسم: ${t.tag} • أولوية: ${t.priority}</div>
+          </div>
+          <div style='display:flex;flex-direction:column;gap:8px;align-items:flex-start'>
+            <div class='status ${t.status==='open'? 'open' : 'closed'}'>${t.status==='open'? 'مفتوحة' : 'مغلقة'}</div>
+            <div style='display:flex;flex-direction:column;gap:6px'>
+              <button class='ghost' onclick='openTicket(${t.id})'>فتح</button>
+              <button class='ghost' onclick='toggleStatus(${t.id})'>تغيير حالة</button>
+            </div>
+          </div>
+        `;
+        ticketsEl.appendChild(div);
+      })
+    }
+
+    function openTicket(id){
+      const t = tickets.find(x=>x.id===id);
+      log(`تم فتح التذكرة: ${t.title}`);
+      alert('فتح التذكرة:\n'+t.title+'\n\n'+t.desc);
+    }
+
+    function toggleStatus(id){
+      const idx = tickets.findIndex(x=>x.id===id);
+      if(idx>=0){tickets[idx].status = tickets[idx].status==='open'?'closed':'open'; saveTickets(tickets); renderTickets(); log('تم تغيير حالة تذكرة');}
+    }
+
+    function assign(agentId){
+      log('تم تعيين لوكيل رقم '+agentId);
+      alert('تم تعيين الوكيل للمهمة (محاكاة)');
+    }
+
+    // modal open/close
+    document.getElementById('showCreate').addEventListener('click',()=>overlay.classList.add('show'))
+    document.getElementById('showCreateTop').addEventListener('click',()=>overlay.classList.add('show'))
+    document.getElementById('closeModal').addEventListener('click',()=>overlay.classList.remove('show'))
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.classList.remove('show') })
+
+    document.getElementById('saveTicket').addEventListener('click', ()=>{
+      const title = document.getElementById('tTitle').value.trim();
+      const desc = document.getElementById('tDesc').value.trim();
+      const pr = document.getElementById('tPriority').value;
+      const tag = document.getElementById('tTag').value;
+      if(!title){ alert('أدخل عنواناً'); return }
+      const t = {id:Date.now(),title,desc,priority:pr,tag,status:'open',time:new Date().toLocaleString()}
+      tickets.unshift(t); saveTickets(tickets); renderTickets(); overlay.classList.remove('show'); document.getElementById('tTitle').value=''; document.getElementById('tDesc').value=''; log('تم إنشاء تذكرة: '+title)
+    })
+
+    // search
+    document.getElementById('q').addEventListener('input', ()=>renderTickets())
+
+    // tags click
+    document.querySelectorAll('.tag').forEach(el=>el.addEventListener('click', ()=>{
+      const tag = el.getAttribute('data-tag');
+      const map = {كلها:'all', urgent:'urgent', billing:'billing', tech:'tech', feature:'feature'};
+      const key = map[tag]||tag;
+      localStorage.setItem('activeTag', key==='all'?'all':key);
+      renderTickets(key==='all'?'':key);
+      log('تم اختيار الفلتر: '+tag);
+    }))
+
+    // export csv
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      const rows = [['id','title','desc','priority','tag','status','time']];
+      tickets.forEach(t=>rows.push([t.id,`"${t.title.replace(/\"/g,'') }"`,`"${t.desc.replace(/"/g,'') }"`,t.priority,t.tag,t.status,t.time]));
+      const csv = rows.map(r=>r.join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='tickets.csv'; a.click(); URL.revokeObjectURL(url);
+      log('تم تصدير CSV');
+    })
+
+    document.getElementById('clearStorage').addEventListener('click', ()=>{ if(confirm('مسح كل البيانات المحلية؟')){localStorage.removeItem('tickets_v1'); tickets = sampleTickets.slice(); saveTickets(tickets); renderTickets(); log('تم مسح البيانات'); }})
+
+    // small demo popup
+    document.getElementById('showPopupDemo').addEventListener('click', ()=>{
+      overlay.classList.add('show'); document.getElementById('tTitle').value='بوب أب تجريبي'; document.getElementById('tDesc').value='هذا مثال على بوب أب احترافي مع تأثير دخول.';
+    })
+
+    function log(msg){
+      const now = new Date().toLocaleTimeString();
+      logEl.textContent = now + ' — ' + msg;
+      setTimeout(()=>{ logEl.textContent = '' }, 3500);
+    }
+
+    // small helpers
+    window.openTicket = openTicket; window.toggleStatus = toggleStatus; window.assign = assign;
+
+    // theme toggle
+    const app = document.getElementById('app');
+    function setTheme(t){
+      app.setAttribute('data-theme', t);
+      document.getElementById('themeToggle').textContent = t==='light' ? '☀️' : '🌙';
+      localStorage.setItem('theme_v1', t);
+    }
+    document.getElementById('themeToggle').addEventListener('click', ()=>{
+      const cur = app.getAttribute('data-theme')==='light'?'dark':'light'; setTheme(cur);
+    })
+    const savedTheme = localStorage.getItem('theme_v1') || 'dark'; setTheme(savedTheme);
+
+    // responsive mobile open
+    document.getElementById('mobileOpen').addEventListener('click', ()=>{ document.querySelector('.sidebar').style.display = document.querySelector('.sidebar').style.display === 'none' ? 'block' : 'none' })
+
+    // initialize
+    renderAgents(); renderTickets();
+
+    // subtle entrance animation for tags
+    document.querySelectorAll('.tag').forEach((t,i)=>{ t.style.transitionDelay = (i*60)+'ms' });
+
+  </script>
+</body>
+</html>
